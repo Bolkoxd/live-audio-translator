@@ -11,21 +11,65 @@ enum class AudioSourceMode(val displayName: String, val subtitle: String) {
     )
 }
 
-enum class EngineMode(val displayName: String, val badge: String, val description: String) {
+enum class EngineMode(
+    val displayName: String,
+    val badge: String,
+    val description: String,
+    val setup: String,
+    val size: String,
+    val quality: String,
+    val phoneLoad: String,
+    val isOffline: Boolean
+) {
     OFFLINE_VOSK_MLKIT(
-        displayName = "Offline (Vosk + ML Kit)",
-        badge = "Offline",
-        description = "100% on-device. No API key or internet needed after downloading models."
+        displayName = "Current (Vosk Small + ML Kit)",
+        badge = "Offline Basic",
+        description = "100% on-device Vosk STT + ML Kit translator. No API key needed.",
+        setup = "Built-in download (Vosk JA + ML Kit JA→EN)",
+        size = "~78 MB",
+        quality = "Basic (good for slow/clear speech)",
+        phoneLoad = "Very low",
+        isOffline = true
+    ),
+    OFFLINE_SENSEVOICE_MLKIT(
+        displayName = "SenseVoice / Kotoba-Whisper + ML Kit",
+        badge = "Offline Better",
+        description = "Swaps Vosk for sherpa-onnx (SenseVoice-Small) or whisper.cpp (Kotoba-Whisper).",
+        setup = "sherpa-onnx (SenseVoice) / whisper.cpp (Kotoba) + ML Kit",
+        size = "~250–450 MB",
+        quality = "Noticeably better Japanese & punctuation",
+        phoneLoad = "Low–Medium",
+        isOffline = true
+    ),
+    OFFLINE_KOTOBA_LLM(
+        displayName = "Kotoba-Whisper + Qwen/Gemma 1.5B–3B (4-bit)",
+        badge = "Offline High AI",
+        description = "Kotoba-Whisper STT + on-device Qwen/Gemma LLM via LiteRT-LM or llama.cpp.",
+        setup = "whisper.cpp (Kotoba) + LiteRT-LM / llama.cpp (Qwen/Gemma 1.5B–3B)",
+        size = "~1.5–2.5 GB",
+        quality = "Closest offline experience to cloud AI",
+        phoneLoad = "High (Snapdragon 8 Gen 2+ / Tensor)",
+        isOffline = true
     ),
     GEMINI_API(
-        displayName = "Gemini API (BYOK)",
-        badge = "Gemini",
-        description = "Single-step multimodal Japanese transcription & natural translation."
+        displayName = "Gemini API (gemini-4-hydrogen / flash-lite)",
+        badge = "Gemini Cloud",
+        description = "Single-step multimodal Japanese transcription & natural translation.",
+        setup = "Gemini API Key (Bring Your Own Key)",
+        size = "0 MB",
+        quality = "Best accuracy & natural phrasing",
+        phoneLoad = "Very low",
+        isOffline = false
     ),
     OPENAI_API(
         displayName = "OpenAI-Compatible (BYOK)",
-        badge = "OpenAI",
-        description = "Speech-to-text + LLM translation via OpenAI, Groq, or self-hosted endpoints."
+        badge = "OpenAI Cloud",
+        description = "Speech-to-text + LLM translation via OpenAI, Groq, or self-hosted endpoints.",
+        setup = "API Key & Base URL (OpenAI / Groq / Local)",
+        size = "0 MB",
+        quality = "High accuracy (model dependent)",
+        phoneLoad = "Very low",
+        isOffline = false
     )
 }
 

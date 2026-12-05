@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -117,19 +118,90 @@ fun SettingsScreen(
                     )
 
                     Text(
-                        text = "Translation Mode",
+                        text = "Engine & Model Selection",
                         style = MaterialTheme.typography.labelLarge
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         EngineMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = settings.engineMode == mode,
+                            val isSelected = settings.engineMode == mode
+                            val cardBorderColor = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            }
+
+                            Card(
                                 onClick = { if (!liveState.isServiceRunning) onSelectEngine(mode) },
                                 enabled = !liveState.isServiceRunning,
-                                label = { Text(mode.badge) }
-                            )
+                                shape = RoundedCornerShape(12.dp),
+                                colors = androidx.compose.material3.CardDefaults.cardColors(
+                                    containerColor = if (isSelected) {
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surface
+                                    }
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = cardBorderColor
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = mode.displayName,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        FilterChip(
+                                            selected = isSelected,
+                                            onClick = { if (!liveState.isServiceRunning) onSelectEngine(mode) },
+                                            enabled = !liveState.isServiceRunning,
+                                            label = { Text(mode.badge) }
+                                        )
+                                    }
+
+                                    Text(
+                                        text = mode.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+
+                                    HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Row {
+                                            Text("Setup: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(mode.setup, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                        Row {
+                                            Text("Size: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(mode.size, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                        Row {
+                                            Text("Quality: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(mode.quality, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                        Row {
+                                            Text("Phone Load: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                            Text(mode.phoneLoad, style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
+
+                    Spacer(modifier = Modifier.size(4.dp))
 
                     Text(
                         text = "Source Language",
@@ -138,7 +210,7 @@ fun SettingsScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SourceLanguage.entries.forEach { lang ->
                             val enabled = !liveState.isServiceRunning &&
-                                (settings.engineMode != EngineMode.OFFLINE_VOSK_MLKIT || lang == SourceLanguage.JAPANESE)
+                                (!settings.engineMode.isOffline || lang == SourceLanguage.JAPANESE)
                             FilterChip(
                                 selected = settings.sourceLanguage == lang,
                                 onClick = { onSelectSourceLanguage(lang) },
@@ -147,9 +219,9 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    if (settings.engineMode == EngineMode.OFFLINE_VOSK_MLKIT) {
+                    if (settings.engineMode.isOffline) {
                         Text(
-                            text = "Offline mode uses the Japanese Vosk speech model + ML Kit JA→EN.",
+                            text = "Offline engines process Japanese speech directly on-device using local speech and translation models.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -201,6 +273,52 @@ fun SettingsScreen(
                         checked = settings.livePartialTranslation,
                         onCheckedChange = onToggleLivePartial
                     )
+                }
+            }
+        }
+
+        // Offline Upgrade Guide Card
+        item {
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "Offline Engine Upgrade Guide & Recommendations",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Text(
+                        text = "If you want to upgrade your offline translation experience beyond Vosk + ML Kit:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "💡 Recommended Upgrade Path",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "1. Swap Vosk → sherpa-onnx (SenseVoice-Small) or whisper.cpp (Kotoba-Whisper) first for noticeably better Japanese STT & punctuation (~250–450 MB).\n" +
+                                       "2. Optionally add a 1.5B–3B on-device LLM (Qwen/Gemma 4-bit via LiteRT-LM or llama.cpp) for cloud-like offline translation on devices with Snapdragon 8 Gen 2+ or newer Tensor (~1.5–2.5 GB).",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
                 }
             }
         }

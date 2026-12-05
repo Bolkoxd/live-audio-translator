@@ -82,10 +82,11 @@ fun HomeScreen(
     val offlineReady = liveState.voskModelState is ModelDownloadState.Ready &&
         liveState.mlKitModelState is ModelDownloadState.Ready
 
-    val engineReady = when (settings.engineMode) {
-        EngineMode.OFFLINE_VOSK_MLKIT -> offlineReady
-        EngineMode.GEMINI_API -> settings.geminiApiKey.isNotBlank()
-        EngineMode.OPENAI_API -> settings.openAiApiKey.isNotBlank()
+    val engineReady = when {
+        settings.engineMode.isOffline -> offlineReady
+        settings.engineMode == EngineMode.GEMINI_API -> settings.geminiApiKey.isNotBlank()
+        settings.engineMode == EngineMode.OPENAI_API -> settings.openAiApiKey.isNotBlank()
+        else -> false
     }
 
     val allPermissionsReady = hasAudioPermission && hasOverlayPermission && hasNotificationPermission
@@ -291,7 +292,7 @@ fun HomeScreen(
 
                         HorizontalDivider()
 
-                        if (settings.engineMode == EngineMode.OFFLINE_VOSK_MLKIT) {
+                        if (settings.engineMode.isOffline) {
                             OfflineModelsSetupRow(
                                 voskState = liveState.voskModelState,
                                 mlKitState = liveState.mlKitModelState,
@@ -435,10 +436,44 @@ fun HomeScreen(
                     }
 
                     Text(
+                        text = settings.engineMode.displayName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    Text(
                         text = settings.engineMode.description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row {
+                                Text("• Setup: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(settings.engineMode.setup, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Row {
+                                Text("• Model Size: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(settings.engineMode.size, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Row {
+                                Text("• Quality: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(settings.engineMode.quality, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Row {
+                                Text("• Phone Load: ", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                                Text(settings.engineMode.phoneLoad, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
                 }
             }
         }

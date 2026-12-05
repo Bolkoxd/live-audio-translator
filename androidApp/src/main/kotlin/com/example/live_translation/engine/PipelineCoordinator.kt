@@ -68,7 +68,9 @@ class PipelineCoordinator(
         lastPartialTranslateTimeMs = 0L
 
         when (settings.engineMode) {
-            EngineMode.OFFLINE_VOSK_MLKIT -> {
+            EngineMode.OFFLINE_VOSK_MLKIT,
+            EngineMode.OFFLINE_SENSEVOICE_MLKIT,
+            EngineMode.OFFLINE_KOTOBA_LLM -> {
                 val modelPath = voskModelManager.getModelPath()
                 if (modelPath == null) {
                     LiveTranslationStateHolder.setError(
@@ -156,7 +158,7 @@ class PipelineCoordinator(
     fun updateSettings(settings: AppSettings) {
         val engineChanged = settings.engineMode != currentSettings.engineMode
         currentSettings = settings
-        if (!engineChanged && isStartedFlag.get() && settings.engineMode != EngineMode.OFFLINE_VOSK_MLKIT) {
+        if (!engineChanged && isStartedFlag.get() && !settings.engineMode.isOffline) {
             vadChunker = AudioVadChunker(
                 sampleRate = 16_000,
                 sensitivity = settings.vadSensitivity,
@@ -179,7 +181,9 @@ class PipelineCoordinator(
         LiveTranslationStateHolder.updateAudioLevel(level)
 
         when (currentSettings.engineMode) {
-            EngineMode.OFFLINE_VOSK_MLKIT -> {
+            EngineMode.OFFLINE_VOSK_MLKIT,
+            EngineMode.OFFLINE_SENSEVOICE_MLKIT,
+            EngineMode.OFFLINE_KOTOBA_LLM -> {
                 val copy = pcmBytes.copyOf(length)
                 scope.launch(voskDispatcher) {
                     processVoskFrame(copy)
@@ -283,7 +287,9 @@ class PipelineCoordinator(
                     sourceLanguage = settings.sourceLanguage
                 )
 
-                EngineMode.OFFLINE_VOSK_MLKIT -> return
+                EngineMode.OFFLINE_VOSK_MLKIT,
+                EngineMode.OFFLINE_SENSEVOICE_MLKIT,
+                EngineMode.OFFLINE_KOTOBA_LLM -> return
             }
 
             if (pair.sourceText.isNotBlank() || pair.englishText.isNotBlank()) {
