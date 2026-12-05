@@ -39,6 +39,8 @@ dependencies {
         exclude(group = "net.java.dev.jna", module = "jna")
     }
     implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+    implementation(libs.sherpa.onnx)
+    implementation(libs.litertlm.android)
 
     testImplementation(libs.kotlin.testJunit)
 }

@@ -28,6 +28,13 @@
             </intent-filter>
         </activity>
 
+        <uses-native-library
+            android:name="libvndksupport.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+
         <service
             android:name=".service.TranslationForegroundService"
             android:enabled="true"
