@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Live Translation</string>
+    <string name="notification_channel_name">Live Translation Service</string>
+    <string name="notification_channel_desc">Shows status while capturing and translating device audio</string>
+</resources>
