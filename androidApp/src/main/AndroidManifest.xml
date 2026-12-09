@@ -34,6 +34,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
 
+        <service
+            android:name=".ocr.OcrForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
     </application>
 
 </manifest>

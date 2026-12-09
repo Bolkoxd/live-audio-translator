@@ -74,6 +74,7 @@ private fun LiveTranslationApp(viewModel: MainViewModel) {
 
     val settings by viewModel.settings.collectAsState()
     val liveState by viewModel.liveState.collectAsState()
+    val ocrState by viewModel.ocrState.collectAsState()
 
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -131,6 +132,14 @@ private fun LiveTranslationApp(viewModel: MainViewModel) {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
             viewModel.startInternalAudioService(result.resultCode, result.data!!)
+        }
+    }
+
+    val ocrProjectionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            viewModel.startOcrService(result.resultCode, result.data!!)
         }
     }
 
@@ -214,7 +223,15 @@ private fun LiveTranslationApp(viewModel: MainViewModel) {
                     onStopTranslator = viewModel::stopService,
                     onClearSubtitles = viewModel::clearCurrentSubtitles,
                     onDismissError = viewModel::dismissError,
-                    onNavigateToSettings = { selectedTab = 2 }
+                    onNavigateToSettings = { selectedTab = 2 },
+                    ocrState = ocrState,
+                    onStartOcrScanner = {
+                        val projectionManager =
+                            context.getSystemService(MediaProjectionManager::class.java)
+                        ocrProjectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+                    },
+                    onStopOcrScanner = viewModel::stopOcrService,
+                    onClearOcrResult = viewModel::clearOcrResult
                 )
 
                 1 -> HistoryScreen(

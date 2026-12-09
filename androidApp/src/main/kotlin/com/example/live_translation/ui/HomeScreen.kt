@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CenterFocusStrong
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -57,6 +59,8 @@ import com.example.live_translation.model.CaptureStatus
 import com.example.live_translation.model.EngineMode
 import com.example.live_translation.model.LiveTranslationState
 import com.example.live_translation.model.ModelDownloadState
+import com.example.live_translation.ocr.OcrStatus
+import com.example.live_translation.ocr.OcrUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +81,11 @@ fun HomeScreen(
     onStopTranslator: () -> Unit,
     onClearSubtitles: () -> Unit,
     onDismissError: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    ocrState: OcrUiState = OcrUiState(),
+    onStartOcrScanner: () -> Unit = {},
+    onStopOcrScanner: () -> Unit = {},
+    onClearOcrResult: () -> Unit = {}
 ) {
     val offlineReady = liveState.voskModelState is ModelDownloadState.Ready &&
         liveState.mlKitModelState is ModelDownloadState.Ready
@@ -504,6 +512,150 @@ fun HomeScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Screen Text Scanner (Japanese OCR) Card
+        item {
+            Card(shape = RoundedCornerShape(18.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.CenterFocusStrong,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Screen Text Scanner",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        if (ocrState.isRunning) {
+                            Text(
+                                text = ocrState.status.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Select any area of the screen to copy Japanese text. " +
+                            "Grant screen capture, switch to the app with Japanese text, " +
+                            "tap the floating Scan bubble, then drag over the text.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    if (!hasOverlayPermission) {
+                        Text(
+                            text = "Floating overlay permission is required for the scan bubble and selection box.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (!ocrState.isRunning) {
+                            Button(
+                                onClick = onStartOcrScanner,
+                                enabled = hasOverlayPermission,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(vertical = 12.dp)
+                            ) {
+                                Icon(Icons.Rounded.CenterFocusStrong, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Start Screen Scanner")
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = onStopOcrScanner,
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(vertical = 12.dp)
+                            ) {
+                                Icon(Icons.Rounded.Stop, contentDescription = null)
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Stop Scanner")
+                            }
+                        }
+                    }
+
+                    if (!ocrState.errorMessage.isNullOrBlank()) {
+                        Text(
+                            text = ocrState.errorMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    if (ocrState.lastRecognizedText.isNotBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ContentCopy,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            text = "Last copied Japanese text",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                    TextButton(onClick = onClearOcrResult) {
+                                        Text("Clear")
+                                    }
+                                }
+                                Text(
+                                    text = ocrState.lastRecognizedText,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                if (ocrState.lastTranslatedText.isNotBlank()) {
+                                    Text(
+                                        text = ocrState.lastTranslatedText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = "Scans: ${ocrState.scanCount} · Status: ${ocrState.status.label}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }

@@ -13,6 +13,8 @@ import com.example.live_translation.model.AudioSourceMode
 import com.example.live_translation.model.EngineMode
 import com.example.live_translation.model.LiveTranslationState
 import com.example.live_translation.model.SourceLanguage
+import com.example.live_translation.ocr.OcrForegroundService
+import com.example.live_translation.ocr.OcrStateHolder
 import com.example.live_translation.service.TranslationForegroundService
 import com.example.live_translation.state.LiveTranslationStateHolder
 import kotlinx.coroutines.Job
@@ -37,6 +39,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     val liveState: StateFlow<LiveTranslationState> = LiveTranslationStateHolder.state
+
+    val ocrState = OcrStateHolder.state
 
     init {
         refreshModelStates()
@@ -197,6 +201,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissError() {
         LiveTranslationStateHolder.clearError()
+    }
+
+    fun startOcrService(resultCode: Int, data: Intent) {
+        val app = getApplication<Application>()
+        val intent = OcrForegroundService.createStartIntent(app, resultCode, data)
+        ContextCompat.startForegroundService(app, intent)
+    }
+
+    fun stopOcrService() {
+        val app = getApplication<Application>()
+        app.startService(OcrForegroundService.createStopIntent(app))
+    }
+
+    fun clearOcrResult() {
+        OcrStateHolder.clearResult()
     }
 
     override fun onCleared() {

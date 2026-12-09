@@ -35,6 +35,7 @@ dependencies {
 
     implementation(libs.okhttp)
     implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.text.recognition.japanese)
     implementation(libs.vosk.android) {
         exclude(group = "net.java.dev.jna", module = "jna")
     }
